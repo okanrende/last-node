@@ -32,9 +32,11 @@ export const TUNING_HYPOTHESIS = {
   stackMultipliers: [1.0, 1.6, 1.95] as const,
   stackCap: 3,
 
-  nodeBaseDamage: 6,
-  nodeBaseFireRate: 1.2,
-  nodeBaseRange: 5,
+  /** TUNING_HYPOTHESIS: raised so 10-wave autopilot/human runs can clear Cascade */
+  nodeBaseDamage: 8,
+  nodeBaseFireRate: 1.4,
+  /** Must reach Static arena (8 tiles north of node); TUNING_HYPOTHESIS */
+  nodeBaseRange: 10,
   projectileSpeed: 8,
 
   wallDurability: 3,

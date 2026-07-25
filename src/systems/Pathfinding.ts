@@ -82,7 +82,11 @@ export function findPath(
       const isGoal = nx === goal.x && ny === goal.y;
       if (!isGoal && !grid.isPassable(nx, ny, opts?.ignoreWalls)) continue;
 
-      const stepCost = isGoal ? 1 : grid.pathCost(nx, ny);
+      let stepCost = isGoal ? 1 : grid.pathCost(nx, ny);
+      // Phase Shift: walls are traversable with a normal step cost.
+      if (!Number.isFinite(stepCost) && opts?.ignoreWalls && grid.get(nx, ny)?.tile === 'wall') {
+        stepCost = 1;
+      }
       if (!Number.isFinite(stepCost)) continue;
 
       const tg = cur.g + stepCost;

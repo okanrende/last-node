@@ -13,6 +13,8 @@ export interface GameContext {
   pendingZone: ZoneId | null;
   lastReport: ReturnType<GameRun['report']> | null;
   isProd: boolean;
+  /** When true, E2E harness owns run.update — scenes should not step sim. */
+  harnessDriving: boolean;
 }
 
 let ctx: GameContext | null = null;

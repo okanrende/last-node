@@ -4,10 +4,11 @@ Mobile-first browser prototype: hold a collapsing planetary relay by routing ene
 
 ## Stack
 
-- Phaser 3.80+
-- TypeScript 5
-- Vite 5
-- Vitest (+ `@vitest/coverage-v8`)
+- Phaser **3.80.1**
+- TypeScript **5.7**
+- Vite **5.4**
+- Vitest + `@vitest/coverage-v8`
+- Playwright (dev/test) for real-browser E2E
 - ESLint + Prettier
 
 No runtime dependency beyond Phaser. Offline, single-player, local save only.
@@ -16,20 +17,26 @@ No runtime dependency beyond Phaser. Offline, single-player, local save only.
 
 ```bash
 npm install
+npx playwright install chromium   # once, for E2E
 npm run dev
 ```
 
-Scripts:
+Open the Vite URL (default `http://localhost:5173`). Portrait **360×640** is the design target.
 
-| Command              | Purpose                      |
-| -------------------- | ---------------------------- |
-| `npm run dev`        | Local dev server             |
-| `npm run build`      | Typecheck + production build |
-| `npm run preview`    | Preview production build     |
-| `npm run test`       | Vitest once                  |
-| `npm run test:watch` | Vitest watch                 |
-| `npm run lint`       | ESLint                       |
-| `npm run format`     | Prettier                     |
+### Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Local dev server |
+| `npm run build` | Typecheck + production build |
+| `npm run preview` | Serve `dist/` on `:4173` |
+| `npm run test` | Vitest unit/integration |
+| `npm run test:watch` | Vitest watch |
+| `npm run test:e2e` | Build + Playwright against production preview |
+| `npm run test:e2e:headed` | Same, headed browser |
+| `npm run smoke:real` | Headless real-loop victory smoke (`SMOKE_SEED` optional) |
+| `npm run lint` | ESLint |
+| `npm run format` | Prettier |
 
 ## Controls
 
@@ -59,41 +66,87 @@ src/
   entities/   Node, Enemy, Projectile
   bosses/     TheStatic, TheCascade
   data/       cards, enemies, waves, tiles, bosses, zones, tuning
-  ui/         procedural technician drawer
+  e2e/        AutoPilot, Harness (window.__LN__), realRun simulator
+  ui/         HUD helpers, procedural technician
   audio/      runtime Web Audio tones
-  debug/      headless smoke runner
+  debug/      smoke wrapper
 ```
 
-Balance lives in `src/data/*` and is marked `TUNING_HYPOTHESIS` in `src/data/tuning.ts`. Keep values out of entity logic.
+Balance lives in `src/data/*` and is marked `TUNING_HYPOTHESIS` in `src/data/tuning.ts`.
 
-## Zones
+## E2E / harness
 
-1. **Quiet Grid** — unlocked by default
-2. **Frayed Edge** — spawn intervals 20% shorter (unlock after Quiet Grid win)
-3. **Black Node** — max energy 5 (unlock after Frayed Edge win)
+Production builds expose `window.__LN__` when loaded (always installed; safe no-op for players).
 
-Save key: `last-node-32x32/save/v1`  
-Telemetry key: `last-node-32x32/telemetry/v1`
+Useful query params:
 
-## Debug controls (non-production)
+```
+/?e2e=1&autostart=1&seed=3237998081&speed=48&zone=quiet-grid
+```
+
+Playwright (`e2e/full-run.spec.ts`) serves the **production** build via `vite preview` and:
+
+1. Plays a genuine seeded run with AutoPilot (real `GameRun.update`, **no** `debugAdvanceWave`)
+2. Covers desktop + mobile portrait control paths
+3. Verifies pause freeze, boss telegraphs/phases/shape cues, and once-per-wave cards
+
+```bash
+npm run test:e2e
+```
+
+## Zones & persistence
+
+1. **Quiet Grid** — unlocked by default  
+2. **Frayed Edge** — spawn intervals 20% shorter (after Quiet Grid win)  
+3. **Black Node** — max energy 5 (after Frayed Edge win)
+
+- Save key: `last-node-32x32/save/v1`
+- Telemetry key: `last-node-32x32/telemetry/v1`
+
+## Debug (non-production)
 
 Enable **Debug HUD** in Settings (dev builds).
 
-- `F1` — advance / clear current wave
-- `F2` — spawn The Static
-- `F3` — grant 3 energy
-- `F4` — refill node HP
+- `F1` advance wave · `F2` spawn Static · `F3` +3 energy · `F4` refill HP
 - Pause menu: copy telemetry JSON
 - Seed + RNG state shown when Debug HUD is on
 
+## Bundle
+
+Production build code-splits Phaser into its own async chunk and lazy-loads scenes:
+
+| Asset | ~raw | ~gzip |
+|---|---:|---:|
+| `index-*.js` (app) | ~64 kB | ~20 kB |
+| `phaser-*.js` | ~1464 kB | ~335 kB |
+| Scene chunks | ~0.5–13 kB each | — |
+
+Phaser dominates size; further reduction would require replacing the engine.
+
 ## Known tuning risks
 
-- Wave 7 energy pressure is intentional but unvalidated — telemetry logs gained/spent/end-of-wave energy.
-- Card stack curve `1.0 / 1.6 / 1.95` may over-reward early Damage picks.
-- Beacon absorb vs The Static may feel mandatory; watch pulse soak rates.
-- Frayed Edge +20% spawn rate may spike difficulty before Economy cards come online.
-- Phase Shift is high-risk by design; monitor wipe rate after pick.
+- Wave 7 energy pressure is intentional but unvalidated.
+- Card stack curve `1.0 / 1.6 / 1.95` may over-reward early Damage.
+- Beacon soak vs The Static is mandatory counterplay — energy starvation loses the pulse war.
+- `nodeBaseRange` / damage were raised so the fixed node can contest the Static arena (8 tiles north) and Cascade without soft-locking on adds.
+- Autopilot is a test aid, not a skill ceiling.
 
-## Visual direction
+## Final verification (this workspace)
 
-Procedural Phaser primitives only — no external art. Palette: navy `#0a1428`, teal `#3df0d8`, amber `#f0a83d`, brass `#c19a4b`. Technician silhouette matches the design brief (hooded cloak, tool belt, crystal staff) as original placeholder art.
+| Check | Result |
+|---|---|
+| `npm run test` | 50 passed |
+| `npm run lint` | clean |
+| `npm run build` | success (code-split) |
+| `npx playwright test` | 6 passed |
+| Real-browser smoke seed | **`0xC0FFEE01`** (3237998081) → victory |
+
+## Git remote
+
+This cloud environment was launched **without** a GitHub repository or `gh` credentials. Commits are local until a remote is attached:
+
+```bash
+git remote add origin git@github.com:<you>/<repo>.git
+git checkout -b main
+git push -u origin main
+```

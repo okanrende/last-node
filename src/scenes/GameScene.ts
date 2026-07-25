@@ -253,16 +253,18 @@ export class GameScene extends Phaser.Scene {
     const dt = delta / 1000;
     this.animT += dt;
 
-    if (this.run.phase === 'card_pick' && !this.cardLaunched) {
+    if (ctx.harnessDriving) {
+      // E2E harness owns simulation stepping; still render + handle outcomes.
+    } else if (this.run.phase === 'card_pick' && !this.cardLaunched) {
       this.cardLaunched = true;
       ctx.sfx.waveClear();
       this.persist();
       this.scene.pause();
       this.scene.launch('CardPick');
       return;
+    } else {
+      this.run.update(dt);
     }
-
-    this.run.update(dt);
 
     if (this.run.phase === 'victory') {
       ctx.lastReport = this.run.report();

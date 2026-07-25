@@ -235,13 +235,19 @@ export class GameRun {
     return shuffled.slice(0, n);
   }
 
+  private phaseBeforePause: RunPhase | null = null;
+
   setPaused(p: boolean): void {
     this.paused = p;
     this.energy.setPaused(p);
-    if (p && this.phase !== 'card_pick' && this.phase !== 'victory' && this.phase !== 'defeat') {
-      this.phase = 'paused';
-    } else if (!p && this.phase === 'paused') {
-      this.phase = this.prepTimer > 0 ? 'prep' : 'wave';
+    if (p) {
+      if (this.phase !== 'card_pick' && this.phase !== 'victory' && this.phase !== 'defeat') {
+        this.phaseBeforePause = this.phase;
+        this.phase = 'paused';
+      }
+    } else if (this.phase === 'paused') {
+      this.phase = this.phaseBeforePause ?? (this.prepTimer > 0 ? 'prep' : 'wave');
+      this.phaseBeforePause = null;
     }
   }
 
@@ -535,37 +541,34 @@ export class GameRun {
     this.node.fireCooldown -= dt;
     if (this.node.fireCooldown > 0) return;
     const range = nodeRange(this.mods);
-    let best: EnemyEntity | null = null;
-    let bestD = Infinity;
-    for (const e of this.enemies) {
-      if (!e.alive || e.isDecoy) continue;
-      const d = Math.hypot(e.x - this.node.x, e.y - this.node.y);
-      if (d <= range && d < bestD) {
-        bestD = d;
-        best = e;
-      }
-    }
-    // Also target bosses
+
+    // Bosses are priority targets while in range so adds cannot soft-lock DPS.
     let bossTarget: 'static' | 'cascade' | null = null;
     if (this.staticBoss?.alive) {
       const d = Math.hypot(
-        this.staticBoss.x + 1 - this.node.x,
-        this.staticBoss.y + 1 - this.node.y,
+        this.staticBoss.x + this.staticBoss.size / 2 - this.node.x,
+        this.staticBoss.y + this.staticBoss.size / 2 - this.node.y,
       );
-      if (d <= range && d < bestD) {
-        bestD = d;
-        best = null;
-        bossTarget = 'static';
-      }
+      if (d <= range) bossTarget = 'static';
     }
-    if (this.cascadeBoss?.alive) {
+    if (!bossTarget && this.cascadeBoss?.alive) {
       const d = Math.hypot(
-        this.cascadeBoss.x + 1.5 - this.node.x,
-        this.cascadeBoss.y + 1.5 - this.node.y,
+        this.cascadeBoss.x + this.cascadeBoss.size / 2 - this.node.x,
+        this.cascadeBoss.y + this.cascadeBoss.size / 2 - this.node.y,
       );
-      if (d <= range + 2 && d < bestD) {
-        best = null;
-        bossTarget = 'cascade';
+      if (d <= range + 2) bossTarget = 'cascade';
+    }
+
+    let best: EnemyEntity | null = null;
+    if (!bossTarget) {
+      let bestD = Infinity;
+      for (const e of this.enemies) {
+        if (!e.alive || e.isDecoy) continue;
+        const d = Math.hypot(e.x - this.node.x, e.y - this.node.y);
+        if (d <= range && d < bestD) {
+          bestD = d;
+          best = e;
+        }
       }
     }
 
@@ -1035,13 +1038,19 @@ export class GameRun {
   pickCard(id: CardId): void {
     if (this.phase !== 'card_pick' || !this.offer) return;
     if (!this.offer.cards.some((c) => c.id === id)) return;
-    this.cards.apply(id);
-    this.applyImmediateCard(id);
-    this.mods = buildMods(this.cards);
+    this.forceApplyCard(id);
     this.telemetry.recordChoice(id);
     this.offer = null;
     this.bus.emit('card-chosen', { id });
     this.beginWave(this.wave + 1);
+  }
+
+  /** Apply a card outside of pick UI (tests / e2e harness). */
+  forceApplyCard(id: CardId): number {
+    const stacks = this.cards.apply(id);
+    this.applyImmediateCard(id);
+    this.mods = buildMods(this.cards);
+    return stacks;
   }
 
   private applyImmediateCard(id: CardId): void {

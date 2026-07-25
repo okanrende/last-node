@@ -76,7 +76,11 @@ export class CardPickScene extends Phaser.Scene {
       });
     }
 
-    this.events.on('update', () => {
+    this.events.on('update', (_time: number, delta: number) => {
+      // Game scene is paused during card pick — drive the run timer here.
+      if (run.phase === 'card_pick') {
+        run.update(delta / 1000);
+      }
       const t = this.children.getByName('timer') as Phaser.GameObjects.Text | null;
       if (t && run.phase === 'card_pick') {
         t.setText(`Auto-pick in ${Math.ceil(run.cardTimer)}s`);

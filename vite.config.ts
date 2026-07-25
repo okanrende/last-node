@@ -8,6 +8,16 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    sourcemap: true,
+    // Hidden sourcemaps keep debugging possible without bloating shipped HTML references.
+    sourcemap: 'hidden',
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/phaser')) return 'phaser';
+        },
+      },
+    },
   },
 });

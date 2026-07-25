@@ -43,9 +43,9 @@ describe('run outcomes and telemetry', () => {
   });
 
   it('deterministic smoke run completes without console errors', () => {
-    const result = runSmoke(0x1a5720de);
+    const result = runSmoke(0xc0ffee01);
     expect(result.errors).toEqual([]);
-    expect(result.victory || result.defeat).toBe(true);
+    expect(result.victory).toBe(true);
   });
 
   it('grid fit sanity for portrait viewport', () => {

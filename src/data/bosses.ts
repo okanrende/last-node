@@ -1,0 +1,83 @@
+/** TUNING_HYPOTHESIS: boss definitions */
+
+export const STATIC_BOSS = {
+  id: 'static' as const,
+  name: 'The Static',
+  hp: 200,
+  size: 2,
+  speed: 0.4,
+  contactDamage: 25,
+  retreatTiles: 6,
+  arenaOffsetNorth: 8,
+  spikeDamage: 8,
+  states: {
+    telegraphPulse: 1.5,
+    pulse: 0.5,
+    cooldownA: 1.0,
+    telegraphDischarge: 0.8,
+    discharge: 0.6,
+    cooldownB: 1.5,
+    staggered: 2.0,
+  },
+  pulseDamage: 10,
+  pulseRadius: 3,
+  dischargeDamage: 15,
+  phase2HpPct: 0.66,
+  phase3HpPct: 0.33,
+  phase2RunnerInterval: 12,
+  phase2RunnerCount: 2,
+  phase3DurationMult: 0.7,
+  staggerEveryCycles: 3,
+  staggerDamageTakenMult: 1.5,
+};
+
+export const CASCADE_BOSS = {
+  id: 'cascade' as const,
+  name: 'The Cascade',
+  hp: 350,
+  size: 3,
+  anchorOffsetEast: 7,
+  phases: {
+    p1: {
+      cascadeInterval: 3,
+      telegraph: 1,
+      rays: 4,
+      projectileDamage: 8,
+      droneInterval: 12,
+      droneCount: 4,
+      sapperInterval: 10,
+      sapperCount: 1,
+    },
+    p2: {
+      cascadeInterval: 2.5,
+      telegraph: 1,
+      rays: 6,
+      projectileDamage: 8,
+      droneInterval: 12,
+      droneCount: 6,
+      splitterCount: 2,
+      sapperInterval: 8,
+      sapperCount: 2,
+    },
+    p3: {
+      cascadeInterval: 2,
+      telegraph: 1,
+      rays: 8,
+      projectileDamage: 8,
+      droneInterval: 12,
+      droneCount: 8,
+      splitterCount: 4,
+      sapperInterval: 5,
+      sapperCount: 2,
+      denialTelegraph: 2,
+      denialDuration: 5,
+      denialRadius: 3,
+      denialDps: 4,
+    },
+  },
+  phase2HpPct: 0.66,
+  phase3HpPct: 0.33,
+};
+
+export type StaticBossData = typeof STATIC_BOSS;
+export type CascadeBossData = typeof CASCADE_BOSS;

@@ -27,3 +27,8 @@ playwright/.cache
 *.njsproj
 *.sln
 *.sw?
+
+# secrets / local env (never commit tokens)
+.env
+.env.*
+!.env.example

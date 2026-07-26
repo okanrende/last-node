@@ -2,7 +2,12 @@
 
 Mobile-first browser prototype: hold a collapsing planetary relay by routing enemies, spending scarce energy, and building a run-defining upgrade engine.
 
-**Play live:** [https://okanrende.github.io/last-node/](https://okanrende.github.io/last-node/)
+## Play
+
+- **GitHub Pages (permanent):** enable once, then open  
+  [https://okanrende.github.io/last-node/](https://okanrende.github.io/last-node/)  
+  Repo → **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch `gh-pages` / root (`/`) → Save**
+- Redeploy Pages after future builds: `GH_TOKEN=… bash scripts/deploy-gh-pages.sh`
 
 ## Stack
 

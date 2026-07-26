@@ -2,6 +2,8 @@
 
 Mobile-first browser prototype: hold a collapsing planetary relay by routing enemies, spending scarce energy, and building a run-defining upgrade engine.
 
+**Play live:** [https://okanrende.github.io/last-node/](https://okanrende.github.io/last-node/)
+
 ## Stack
 
 - Phaser **3.80.1**

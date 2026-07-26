@@ -4,10 +4,15 @@ Mobile-first browser prototype: hold a collapsing planetary relay by routing ene
 
 ## Play
 
-- **GitHub Pages (permanent):** enable once, then open  
-  [https://okanrende.github.io/last-node/](https://okanrende.github.io/last-node/)  
-  Repo → **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch `gh-pages` / root (`/`) → Save**
-- Redeploy Pages after future builds: `GH_TOKEN=… bash scripts/deploy-gh-pages.sh`
+**Live:** [https://okanrende.github.io/last-node/](https://okanrende.github.io/last-node/)
+
+Hosted on GitHub Pages from the `gh-pages` branch. Redeploy after code changes:
+
+```bash
+GH_TOKEN=… bash scripts/deploy-gh-pages.sh
+```
+
+Do not commit tokens. Keep `GH_TOKEN` in your environment only.
 
 ## Stack
 
